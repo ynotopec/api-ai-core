@@ -17,8 +17,9 @@ per-flag configuration layer.
 ## Quick start
 
 ```bash
-docker build -t api-ai-core:latest .
-cp .env.example .env        # then set API_KEY=***
+cp .env.example .env        # install.sh also creates it on first run
+# edit .env: set API_KEY=***
+./install.sh                # pulls BASE_IMAGE, builds api-ai-core:latest
 ./run.sh                    # listens on 0.0.0.0:8080
 docker logs -f api-ai-core  # boot takes several minutes (weights + compile)
 ```
@@ -38,6 +39,8 @@ All variables are optional except `API_KEY` (see `.env.example`):
 | Variable | Default | Purpose |
 |---|---|---|
 | `API_KEY` | — (required) | Bearer token for the API. Written to a 0600 file and bind-mounted; never passed in `docker run` argv. |
+| `BASE_IMAGE` | `lmsysorg/sglang:latest-runtime` (Dockerfile) | Base SGLang image used by `install.sh`. `.env.example` ships `lmsysorg/sglang:qwen4` (multi-arch amd64/arm64). |
+| `SERVED_MODEL_NAME` | `ai-core` | Served model name used by the built-in entrypoint defaults. When `SGLANG_ARGS` is set (as `.env.example` does), its `--served-model-name` wins. |
 | `HOST_IP` / `PUBLISH_PORT` | `0.0.0.0` / `8080` | Host bind address / port. |
 | `GPU_DEVICE` | `all` | `--gpus` value, or a `nvidia.com/gpu=N` device spec. |
 | `SHM_SIZE` | `16g` | Container shared memory. |
@@ -48,7 +51,8 @@ All variables are optional except `API_KEY` (see `.env.example`):
 
 ## Default serving configuration
 
-`entrypoint.sh` launches SGLang with:
+`entrypoint.sh` launches SGLang with (`.env.example` mirrors the same list
+explicitly in `SGLANG_ARGS`; keep the two in sync):
 
 ```
 --model-path nvidia/Qwen4-35B-A3B-NVFP4

@@ -55,6 +55,7 @@ else
 fi
 
 env_args=(-e HTTP_PORT="${HTTP_PORT}" -e API_KEY_FILE=/run/api-ai-core.secrets)
+[[ -n "${SERVED_MODEL_NAME:-}" ]] && env_args+=( -e "SERVED_MODEL_NAME=${SERVED_MODEL_NAME}" )
 [[ -n "${SGLANG_ARGS:-}" ]] && env_args+=( -e "SGLANG_ARGS=${SGLANG_ARGS}" )
 [[ -n "${TORCHINDUCTOR_COMPILE_THREADS:-}" ]] && env_args+=( -e "TORCHINDUCTOR_COMPILE_THREADS=${TORCHINDUCTOR_COMPILE_THREADS}" )
 
